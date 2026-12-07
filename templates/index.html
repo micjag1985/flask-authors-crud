@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Baza Autorów - Flask, Jinja2 & JS</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        .box { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ddd; }
+        form.inline { display: flex; gap: 10px; }
+        input { flex: 1; padding: 8px; font-size: 16px; }
+        button { padding: 8px 14px; cursor: pointer; }
+        ul { list-style: none; padding: 0; }
+        li { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #ddd; }
+        .actions { display: flex; gap: 6px; }
+        .not-found { color: #b00020; background: #fdecea; padding: 12px; border-radius: 6px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h2>Baza Autorów (Python + Flask + JS)</h2>
+
+    <!-- Wyszukiwarka na żywo (JavaScript) + obsługa GET -->
+    <div class="box">
+        <form class="inline" action="/" method="GET">
+            <input type="text" id="searchInput" name="search" value="{{ search_query }}"
+                   onkeyup="filterAuthors()" placeholder="Zacznij pisać, aby wyszukać na żywo...">
+            <button type="submit">Szukaj w bazie</button>
+            <button type="button" onclick="resetLiveSearch()">Wyczyść</button>
+        </form>
+    </div>
+
+    <!-- Dodawanie z walidacją JS (POST) -->
+    <div class="box">
+        <form class="inline" action="/add" method="POST" onsubmit="return validateAddForm()">
+            <input type="text" id="newAuthorInput" name="name" placeholder="Wpisz imię i nazwisko nowego autora..." required>
+            <button type="submit">Dodaj</button>
+        </form>
+    </div>
+
+    <!-- Komunikat pokazywany przez JavaScript, gdy filtrowanie na żywo nic nie znajdzie -->
+    <div id="liveNotFound" class="not-found" style="display: none;">
+        Taki rekord nie istnieje w bazie danych.
+    </div>
+
+    <!-- Lista autorów z bazy danych -->
+    {% if authors|length == 0 %}
+        <div class="not-found">Baza danych jest pusta lub brak wyników.</div>
+    {% else %}
+        <ul id="authorsList">
+            {% for author in authors %}
+                <li>
+                    <span class="author-name"><strong>#{{ author.id }}</strong> {{ author.name }}</span>
+                    <div class="actions">
+                        <a href="/edit/{{ author.id }}"><button type="button">Edytuj</button></a>
+                        <form action="/delete/{{ author.id }}" method="POST" style="margin: 0;"
+                              onsubmit="return confirmDelete('{{ author.name }}')">
+                            <button type="submit">Usuń</button>
+                        </form>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <!-- Podpięcie zewnętrznego pliku JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
